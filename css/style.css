@@ -1,0 +1,1109 @@
+/* ============ 基础 ============ */
+body {
+    margin: 0;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #03060f 0%, #02040a 60%, #01020a 100%);
+    background-color: #02040a;
+    font-family: 'Times New Roman', serif;
+}
+
+#canvas-container {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+/* ============ 加载遮罩 ============ */
+#loader {
+    position: absolute;
+    inset: 0;
+    background: #02040a;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.8s ease-out;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-top: 1px solid #d4af37;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.loader-text {
+    color: #d4af37;
+    font-size: 14px;
+    letter-spacing: 4px;
+    margin-top: 20px;
+    text-transform: uppercase;
+    font-weight: 100;
+}
+
+/* 尊重「减少动态效果」的系统偏好 */
+@media (prefers-reduced-motion: reduce) {
+    .spinner { animation: none; }
+}
+
+/* ============ UI 层 ============ */
+#ui-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 40px;
+    box-sizing: border-box;
+    transition: opacity 0.5s ease;
+}
+
+h1 {
+    color: #fceea7;
+    font-size: clamp(28px, 6vw, 56px);
+    margin: 0;
+    font-weight: 400;
+    letter-spacing: 6px;
+    text-shadow: 0 0 36px rgba(252, 238, 167, 0.3);
+    background: linear-gradient(to bottom, var(--title), var(--title2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-family: 'Cinzel', 'Times New Roman', serif;
+    opacity: 0.9;
+    text-align: center;
+}
+
+/* ============ 控制按钮 ============ */
+.controls-wrapper {
+    position: absolute;
+    top: 44px; /* 上方给 FPS 留位置 */
+    right: 30px;
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    z-index: 20;
+    transition: opacity 0.5s ease;
+}
+
+.top-btn-row {
+    display: flex;
+    gap: 10px;
+}
+
+/* 设置面板：默认收起，点 ⚙️ 设置才展开；内容太长时内部滚动，不伸出去盖别的面板 */
+#settings-panel {
+    width: 300px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    background: rgba(8, 14, 26, 0.85);
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
+    border-radius: 8px;
+    backdrop-filter: blur(6px);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+#settings-panel.collapsed {
+    display: none;
+}
+
+.settings-sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.set-row {
+    display: grid;
+    grid-template-columns: 64px 1fr 44px;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+.set-row input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+.set-row b {
+    color: var(--accent);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 400;
+    text-align: right;
+}
+
+.set-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 12px;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+.set-toggle input[type="checkbox"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.btn-group {
+    display: flex;
+    gap: 10px;
+}
+
+.upload-btn {
+    background: rgba(20, 20, 20, 0.6);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    color: #d4af37;
+    padding: 10px 20px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 10px;
+    transition: all 0.4s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(5px);
+    min-width: 120px;
+}
+
+.upload-btn:hover,
+.upload-btn:focus-within {
+    background: #d4af37;
+    color: #000;
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+}
+
+.hint-text {
+    color: rgba(212, 175, 55, 0.5);
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: right;
+    line-height: 1.6;
+}
+
+input[type='file'] {
+    /* 不能用 display:none，否则键盘用户无法聚焦到 label 里的 input */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ============ 摄像头预览（右下角小窗，没摄像头时自动隐藏，不留黑框） ============ */
+#webcam-wrapper {
+    position: absolute;
+    bottom: 30px;
+    right: 30px;
+    width: 220px;
+    height: 165px;
+    border: 1px solid rgba(212, 175, 55, 0.5);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.9);
+    border-radius: 4px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 50;
+    background: #000;
+    transition: opacity 0.5s ease;
+    display: none; /* 摄像头真开起来了才由 gestures.js 显示 */
+}
+
+#webcam {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1); /* 镜像，符合照镜子的直觉 */
+}
+
+/* 状态条：默认只在摄像头预览下方显示一行简短提示 */
+#status-info {
+    position: absolute;
+    bottom: 5px;
+    left: 5px;
+    right: 5px;
+    color: rgba(212, 175, 55, 0.8);
+    font-size: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 2px 5px;
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ============ 快捷键状态 ============ */
+/* H：隐藏所有 UI，用于截图 / 录屏 */
+/*
+ * 只写 opacity:0 是不够的：.controls-wrapper 自己声明了 pointer-events:auto，
+ * 会盖过从祖先继承来的 none，于是「隐藏」后的按钮依然会吃掉点击 ——
+ * 想拖拽旋转却打开了文件选择框。visibility:hidden 既能真正取消命中测试，
+ * 也能让按钮退出 Tab 顺序；延迟 0.5s 生效是为了不打断淡出动画。
+ */
+.ui-hidden-all #ui-layer,
+.ui-hidden-all #webcam-wrapper {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+
+/*
+ * 这条必须单独写，且不能依赖上面那个带延迟的 visibility：
+ * 一是 .controls-wrapper 自己的 pointer-events:auto 会盖过祖先的 none，
+ * 二是 visibility 挂在 transition 上，延迟期间（以及标签页被浏览器冻结时）
+ * 按钮依然可点。pointer-events 不参与过渡，写在这里是立即生效的。
+ */
+.ui-hidden-all .controls-wrapper {
+    pointer-events: none;
+}
+
+/* D：手势原始数值默认隐藏，调阈值时才打开 */
+#debug-info {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    display: none;
+    color: rgba(212, 175, 55, 0.9);
+    font-size: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 2px 5px;
+    pointer-events: none;
+}
+
+.debug-visible #debug-info {
+    display: block;
+}
+
+/* ============ 小屏适配 ============ */
+@media (max-width: 720px) {
+    .controls-wrapper {
+        top: auto;
+        bottom: 20px;
+        right: 20px;
+        left: 20px;
+        align-items: stretch;
+    }
+
+    .btn-group { justify-content: stretch; }
+    .upload-btn { flex: 1; }
+    .hint-text { text-align: center; }
+
+    #webcam-wrapper {
+        width: 150px;
+        height: 112px;
+        bottom: 12px;
+        right: 12px;
+        left: auto;
+        top: auto;
+    }
+}
+
+/* ============ 首次引导 ============ */
+#onboarding {
+    position: absolute;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    box-sizing: border-box;
+    background: rgba(5, 13, 26, 0.72);
+    backdrop-filter: blur(6px);
+    animation: fade-in 0.5s ease both;
+}
+
+#onboarding[hidden] {
+    display: none;
+}
+
+.onboarding-card {
+    max-width: 440px;
+    width: 100%;
+    padding: 32px;
+    box-sizing: border-box;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 6px;
+    background: rgba(10, 16, 28, 0.9);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    text-align: center;
+}
+
+.onboarding-card h2 {
+    margin: 0 0 24px;
+    color: #fceea7;
+    font-family: 'Cinzel', 'Times New Roman', serif;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: 3px;
+}
+
+.gesture-list {
+    list-style: none;
+    margin: 0 0 22px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.gesture-list li {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 2px 14px;
+    text-align: left;
+}
+
+.gesture-emoji {
+    grid-row: 1 / 3;
+    font-size: 30px;
+    line-height: 1;
+    text-align: center;
+}
+
+.gesture-list strong {
+    color: #d4af37;
+    font-size: 13px;
+    letter-spacing: 1px;
+    font-weight: 500;
+}
+
+.gesture-list li > span:last-child {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.onboarding-note {
+    margin: 0 0 24px;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.onboarding-note kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: 3px;
+    color: #d4af37;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+}
+
+.onboarding-start {
+    margin: 0 auto;
+    min-width: 160px;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #onboarding { animation: none; }
+}
+
+/* ============ 接单定制 + 极光版（新增） ============ */
+:root {
+    --accent: #d4af37;
+    --accent-rgb: 212, 175, 55;
+    --title: #fceea7;
+    --title2: #eebb66;
+}
+
+/* 标题区改到左上角（视频里的布局） */
+#ui-layer {
+    align-items: flex-start;
+}
+
+#title-block {
+    padding-left: 28px;
+    text-align: left;
+    pointer-events: none;
+}
+
+#title-block h1 {
+    text-align: left;
+}
+
+#page-subtitle {
+    margin: 10px 0 0;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: clamp(13px, 2vw, 18px);
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+}
+
+#countdown {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 12px;
+    border: 1px solid rgba(var(--accent-rgb), 0.4);
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.35);
+    color: var(--title);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+/* 左侧海报文案：小英文眉题 + 大字 + 照片栏 */
+.hero-eyebrow {
+    margin: 0 0 10px;
+    color: rgba(var(--accent-rgb), 0.85);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+}
+
+#photo-bar {
+    margin-top: 16px;
+    pointer-events: auto;
+}
+
+#add-photo-btn {
+    background: var(--accent);
+    border: none;
+    color: #000;
+    border-radius: 4px;
+    padding: 10px 18px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    font-weight: bold;
+}
+#add-photo-btn:hover { filter: brightness(1.15); }
+
+#photo-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    max-width: 320px;
+    max-height: 96px; /* 最多露两排，多了内部滚动，不把下面的祝福按钮顶下去 */
+    overflow-y: auto;
+}
+
+.photo-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid rgba(var(--accent-rgb), 0.55);
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
+    background: #111;
+    flex: 0 0 auto;
+}
+.photo-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.photo-thumb.active {
+    border-color: #fff;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.7);
+}
+
+/* 右上角 FPS：只报实测帧数 */
+#fps-meter {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    z-index: 25;
+    color: rgba(var(--accent-rgb), 0.85);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    pointer-events: none;
+}
+
+/* 底部模式按钮：圣诞树 / 星光 / 漫天星光 / 爱心 */
+#mode-bar {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    display: flex;
+    gap: 10px;
+    pointer-events: auto;
+}
+
+.mode-btn {
+    background: rgba(8, 14, 26, 0.82);
+    border: 1px solid rgba(var(--accent-rgb), 0.45);
+    border-radius: 20px;
+    color: var(--title);
+    padding: 9px 18px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    white-space: nowrap;
+}
+.mode-btn:hover { background: rgba(var(--accent-rgb), 0.25); }
+.mode-btn.active {
+    background: var(--accent);
+    color: #000;
+    font-weight: bold;
+    box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.55);
+}
+
+/* 聚拢提示：从散开切回成树时浮现一句 */
+#gather-tip {
+    position: absolute;
+    bottom: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    color: var(--title);
+    font-size: 14px;
+    letter-spacing: 4px;
+    text-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    pointer-events: none;
+    white-space: nowrap;
+}
+#gather-tip.visible { opacity: 1; }
+
+/* 控制面板标题 + 配色圆点 */
+.panel-title {
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-align: right;
+}
+
+.color-row {
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.swatch {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    padding: 0;
+}
+.swatch[data-color="gold"] { background: #d4af37; }
+.swatch[data-color="pink"] { background: #ff9ecf; }
+.swatch[data-color="blue"] { background: #7cc4ff; }
+.swatch[data-color="ice"] { background: #eaf6ff; }
+.swatch.active {
+    border-color: #fff;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+}
+
+.color-label {
+    color: rgba(var(--accent-rgb), 0.7);
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-left: 4px;
+}
+
+/* ============ 祝福定制面板（左侧） ============ */
+#blessing-panel {
+    position: absolute;
+    left: 28px;
+    top: 385px;
+    width: 300px;
+    max-height: calc(100vh - 400px);
+    overflow-y: auto;
+    z-index: 15;
+    pointer-events: auto;
+    background: rgba(8, 14, 26, 0.82);
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
+    border-radius: 8px;
+    backdrop-filter: blur(6px);
+    color: #fff;
+    box-sizing: border-box;
+    transition: opacity 0.5s ease;
+}
+
+/* 默认收起时左上角只留的小按钮（在左侧照片栏下方） */
+#blessing-open-btn {
+    position: absolute;
+    left: 28px;
+    top: 375px;
+    z-index: 15;
+    pointer-events: auto; /* 父级 #ui-layer 是 pointer-events: none，不写这行点击会穿过去、点不到按钮 */
+    background: rgba(8, 14, 26, 0.82);
+    border: 1px solid rgba(var(--accent-rgb), 0.45);
+    border-radius: 20px;
+    color: var(--accent);
+    padding: 8px 16px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+}
+#blessing-open-btn:hover { background: rgba(var(--accent-rgb), 0.25); }
+#blessing-open-btn.hidden { display: none; }
+
+.blessing-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    color: var(--accent);
+    font-size: 13px;
+    letter-spacing: 2px;
+}
+
+#panel-toggle {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+#panel-body {
+    padding: 0 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#blessing-panel.collapsed {
+    display: none;
+}
+
+.field-label {
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-top: 4px;
+}
+
+#panel-body input[type="text"],
+#panel-body input[type="date"],
+#panel-body textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
+    border-radius: 4px;
+    color: #fff;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+}
+#panel-body input:focus,
+#panel-body textarea:focus {
+    border-color: var(--accent);
+}
+#panel-body textarea { resize: vertical; }
+#panel-body input::placeholder,
+#panel-body textarea::placeholder { color: rgba(255, 255, 255, 0.35); }
+
+.preset-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.preset-btn {
+    background: rgba(var(--accent-rgb), 0.12);
+    border: 1px solid rgba(var(--accent-rgb), 0.4);
+    color: var(--title);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    cursor: pointer;
+}
+.preset-btn:hover { background: rgba(var(--accent-rgb), 0.3); }
+
+#link-btn {
+    margin-top: 8px;
+    background: var(--accent);
+    border: none;
+    color: #000;
+    border-radius: 4px;
+    padding: 10px;
+    font-size: 13px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    font-weight: bold;
+}
+#link-btn:hover { filter: brightness(1.15); }
+
+#link-output {
+    font-size: 11px;
+    cursor: pointer;
+}
+
+#link-hint {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* ============ 代码秀 ============ */
+#code-box[hidden],
+#merry-overlay[hidden],
+#letter-overlay[hidden],
+#pinch-overlay[hidden] {
+    display: none !important;
+}
+
+#code-box {
+    position: absolute;
+    left: 28px;
+    top: 190px;
+    width: min(460px, 46vw);
+    z-index: 30;
+    /* 照着螺旋星树视频：没有面板底框，代码直接写在暗夜空上 */
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    box-sizing: border-box;
+    animation: fade-in 0.4s ease both;
+}
+
+.code-head {
+    display: flex;
+    justify-content: space-between;
+    color: rgba(255, 255, 255, 0.35);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 8px;
+}
+.code-head-right { color: var(--accent); }
+
+#code-text {
+    margin: 0;
+    /* 视频里的代码是暗灰绿小字 */
+    color: #8aa696;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+/* 代码高亮：关键字亮一点，注释更暗（视频里的配色） */
+#code-text .cl-kw { color: #cfe8d8; }
+#code-text .cl-comment { color: #5f7268; }
+#code-text::after {
+    content: '▋';
+    color: var(--accent);
+    animation: caret-blink 0.8s steps(1) infinite;
+}
+@keyframes caret-blink {
+    50% { opacity: 0; }
+}
+
+#merry-overlay {
+    position: absolute;
+    left: 28px;
+    top: 24px;
+    /* 左上角：代码秀时标题区是藏起来的，这里正好是它的位置；
+       右边是控制面板，左置 + 宽度上限保证任何窗口尺寸都不撞上 */
+    max-width: calc(100vw - 480px);
+    z-index: 30;
+    text-align: left;
+    pointer-events: none;
+    animation: fade-in 0.8s ease both;
+}
+
+.merry-big {
+    font-family: 'Cinzel', 'Times New Roman', serif;
+    font-size: clamp(28px, 3.6vw, 48px);
+    line-height: 1.15;
+    letter-spacing: 4px;
+    background: linear-gradient(to bottom, var(--title), var(--title2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 36px rgba(var(--accent-rgb), 0.28);
+}
+
+/* 底部中央 Merry Christmas 花体字：树成型时淡入（给底部模式按钮让位） */
+#bottom-merry {
+    position: absolute;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    font-family: 'Cinzel', 'Times New Roman', serif;
+    font-size: clamp(30px, 4.5vw, 56px);
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+    background: linear-gradient(to bottom, var(--title), var(--title2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 36px rgba(var(--accent-rgb), 0.28);
+    opacity: 0;
+    transition: opacity 1.4s ease;
+    pointer-events: none;
+}
+#bottom-merry.visible { opacity: 1; }
+
+#letter-overlay {
+    position: absolute;
+    left: 28px;
+    top: 500px;
+    width: min(360px, 42vw);
+    z-index: 30;
+    animation: fade-in 0.8s ease both;
+}
+
+.letter-card {
+    background: rgba(10, 16, 28, 0.88);
+    border: 1px solid rgba(var(--accent-rgb), 0.45);
+    border-radius: 8px;
+    padding: 18px 20px;
+    color: #fff;
+    line-height: 1.9;
+    font-size: 14px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.letter-to {
+    margin: 0 0 8px;
+    color: var(--accent);
+    letter-spacing: 1px;
+}
+.letter-body { margin: 0 0 12px; }
+.letter-from {
+    margin: 0;
+    text-align: right;
+    color: var(--accent);
+}
+
+/* 代码秀进行时：藏起祝福面板、标题区、模式栏和 FPS，画面留给代码框、信件和底部 Merry Christmas */
+body.show-mode #blessing-panel,
+body.show-mode #blessing-open-btn,
+body.show-mode #title-block,
+body.show-mode #mode-bar,
+body.show-mode #fps-meter {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+/* ============ 捏合：大金色圆形相框 ============ */
+#pinch-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(2, 6, 16, 0.55);
+    backdrop-filter: blur(3px);
+    cursor: pointer;
+    animation: fade-in 0.3s ease both;
+}
+
+.pinch-frame-wrap {
+    position: relative;
+}
+
+/* 捏合看照片：长方形鎏金相框（参考视频里的样子），四角大红蝴蝶结 */
+.pinch-frame {
+    position: relative;
+    width: min(72vmin, 620px);
+    padding: 14px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #7a5a10, #ffd966 18%, #a87b1a 38%, #fff3c4 52%, #d4af37 68%, #7a5a10);
+    box-shadow: 0 0 80px rgba(255, 215, 100, 0.45), 0 0 30px rgba(255, 255, 255, 0.2), inset 0 0 0 2px rgba(90, 60, 5, 0.55);
+}
+
+.pinch-frame-inner {
+    border: 3px solid #caa22a;
+    outline: 1px solid rgba(255, 240, 180, 0.9);
+    outline-offset: 4px;
+    background: #111;
+    line-height: 0;
+}
+
+/* 相框四角的大红蝴蝶结 */
+.pinch-bow {
+    position: absolute;
+    width: 66px;
+    height: 55px;
+    z-index: 3;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+}
+.bow-tl { top: -26px; left: -26px; transform: rotate(-45deg); }
+.bow-tr { top: -26px; right: -26px; transform: rotate(45deg); }
+.bow-bl { bottom: -26px; left: -26px; transform: rotate(-135deg); }
+.bow-br { bottom: -26px; right: -26px; transform: rotate(135deg); }
+
+/* 相框两侧的翻页按钮 */
+.pinch-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(var(--accent-rgb), 0.6);
+    background: rgba(8, 14, 26, 0.85);
+    color: var(--accent);
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 2;
+}
+.pinch-nav:hover { background: var(--accent); color: #000; }
+#pinch-prev { left: -60px; }
+#pinch-next { right: -60px; }
+
+.pinch-caption {
+    color: var(--title);
+    margin: 18px 0 0;
+    letter-spacing: 3px;
+    font-size: 13px;
+    font-family: 'Cinzel', 'Times New Roman', serif;
+}
+
+#pinch-img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 2px;
+    display: block;
+    background: #111;
+}
+
+.pinch-hint {
+    color: var(--title);
+    margin-top: 18px;
+    letter-spacing: 2px;
+    font-size: 12px;
+}
+
+/* H 键隐藏界面时，新加的面板也一起藏 */
+.ui-hidden-all #blessing-panel,
+.ui-hidden-all #blessing-open-btn,
+.ui-hidden-all #code-box,
+.ui-hidden-all #letter-overlay,
+.ui-hidden-all #merry-overlay,
+.ui-hidden-all #bottom-merry,
+.ui-hidden-all #pinch-overlay {
+    opacity: 0;
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+
+/* ============ 小屏适配（新增） ============ */
+@media (max-width: 720px) {
+    #title-block {
+        padding-left: 16px;
+    }
+    #countdown {
+        font-size: 11px;
+    }
+    #photo-thumbs {
+        max-width: 200px;
+        max-height: 80px;
+        overflow-y: auto;
+    }
+    .photo-thumb {
+        width: 36px;
+        height: 36px;
+    }
+    #mode-bar {
+        bottom: 150px;
+        left: 12px;
+        right: 12px;
+        transform: none;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .mode-btn {
+        padding: 7px 12px;
+        font-size: 12px;
+    }
+    #gather-tip {
+        bottom: 205px;
+        font-size: 12px;
+    }
+    #bottom-merry {
+        bottom: 240px;
+    }
+    #blessing-panel {
+        left: 12px;
+        right: 12px;
+        top: auto;
+        bottom: 175px;
+        width: auto;
+        max-height: 42vh;
+        overflow-y: auto;
+    }
+    #blessing-open-btn {
+        left: 12px;
+        top: 320px;
+    }
+    #code-box {
+        left: 12px;
+        right: 12px;
+        top: 100px;
+        width: auto;
+    }
+    #code-text { font-size: 12px; }
+    #merry-overlay {
+        left: 12px;
+        right: auto;
+        top: 12px;
+        bottom: auto;
+        max-width: calc(100vw - 24px);
+    }
+    #letter-overlay {
+        right: 12px;
+        left: 12px;
+        top: auto;
+        bottom: 190px;
+        width: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #code-text::after { animation: none; }
+}

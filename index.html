@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Luxury Tree · 手势控制 3D 圣诞树</title>
+    <meta name="description" content="用手势和照片点亮的 3D 粒子圣诞树，基于 Three.js 与 MediaPipe。">
+    <meta name="theme-color" content="#050d1a">
+
+    <!-- 分享到社交平台时的预览卡片 -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Grand Luxury Tree · 手势控制 3D 圣诞树">
+    <meta property="og:description" content="挥挥手就能让这棵粒子圣诞树炸裂成星云，还能把你的照片挂上去。Three.js + MediaPipe，纯前端。">
+    <meta property="og:url" content="https://timo8848.github.io/gesture-Christmas_tree-3d_with_photo/">
+    <meta property="og:image" content="https://timo8848.github.io/gesture-Christmas_tree-3d_with_photo/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap">
+    <link rel="stylesheet" href="css/style.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./js/vendor/three.module.js",
+            "three/addons/": "./js/vendor/addons/"
+        }
+    }
+    </script>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <div class="loader-text">加载中…</div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <div id="ui-layer">
+        <div id="title-block">
+            <p class="hero-eyebrow">CHRISTMAS, IN YOUR HANDS</p>
+            <h1 id="page-title">把回忆，藏进一树星光。</h1>
+            <p id="page-subtitle">把想念的人，放进这棵会发光的树里</p>
+            <div id="countdown">距圣诞还有 --天 --小时 --分 --秒</div>
+            <div id="photo-bar">
+                <button id="add-photo-btn" type="button">📷 放入我的照片</button>
+                <div id="photo-thumbs"></div>
+            </div>
+        </div>
+
+        <!-- 右上角 FPS：实测帧数，每秒刷新 -->
+        <div id="fps-meter">FPS --</div>
+
+        <!-- 底部模式按钮 -->
+        <div id="mode-bar">
+            <button class="mode-btn active" data-mode="TREE" type="button">🎄 圣诞树</button>
+            <button class="mode-btn" data-mode="SCATTER" type="button">✨ 星光</button>
+            <button class="mode-btn" data-mode="STARS" type="button">🌌 漫天星光</button>
+            <button class="mode-btn" data-mode="LOVE" type="button">❤️ 爱心</button>
+            <button class="mode-btn" data-mode="WREATH" type="button">🌿 花环</button>
+        </div>
+        <div id="gather-tip">让美好，慢慢聚拢</div>
+
+        <!-- 定制祝福默认收起：只留左上角一个小按钮 -->
+        <button id="blessing-open-btn" type="button">✉️ 定制祝福</button>
+
+        <div class="controls-wrapper">
+            <div class="top-btn-row">
+                <button class="upload-btn" id="show-btn" type="button">🎬 代码秀</button>
+                <button class="upload-btn" id="music-btn" type="button">🎵 音乐：关</button>
+                <button class="upload-btn" id="gesture-btn" type="button">📷 开启手势</button>
+                <button class="upload-btn" id="guide-btn" type="button">✋ 手势指南</button>
+                <button class="upload-btn" id="fullscreen-btn" type="button">⛶ 全屏</button>
+                <button class="upload-btn" id="settings-toggle" type="button">⚙️ 设置</button>
+            </div>
+            <div id="settings-panel" class="collapsed">
+                <div class="panel-title">🎛️ 控制面板</div>
+                <div class="btn-group">
+                    <label class="upload-btn">
+                        选择文件夹
+                        <input type="file" id="folder-input" webkitdirectory directory multiple>
+                    </label>
+
+                    <label class="upload-btn">
+                        选择文件
+                        <input type="file" id="file-input" multiple accept="image/*">
+                    </label>
+                </div>
+                <div class="btn-group">
+                    <button class="upload-btn" id="save-btn" type="button">保存图片</button>
+                    <button class="upload-btn" id="help-btn" type="button">控制面板</button>
+                </div>
+                <div class="btn-group color-row">
+                    <button class="swatch" data-color="gold" type="button" title="金色" aria-label="金色配色"></button>
+                    <button class="swatch" data-color="pink" type="button" title="粉色" aria-label="粉色配色"></button>
+                    <button class="swatch" data-color="blue" type="button" title="蓝色" aria-label="蓝色配色"></button>
+                    <button class="swatch" data-color="ice" type="button" title="冰雪" aria-label="冰雪配色"></button>
+                    <span class="color-label">配色</span>
+                </div>
+                <div class="settings-sliders">
+                    <label class="set-row"><span>树大小</span><input type="range" id="set-size" min="0.6" max="1.4" step="0.05" value="1"><b id="set-size-val">100%</b></label>
+                    <label class="set-row"><span>树密度</span><input type="range" id="set-density" min="0.4" max="1" step="0.05" value="1"><b id="set-density-val">100%</b></label>
+                    <label class="set-row"><span>旋转速度</span><input type="range" id="set-spin" min="0" max="1" step="0.05" value="0.3"><b id="set-spin-val">0.30</b></label>
+                    <label class="set-row"><span>亮度</span><input type="range" id="set-brightness" min="0.5" max="1.5" step="0.05" value="1"><b id="set-brightness-val">100%</b></label>
+                    <label class="set-row"><span>粒子数量</span><input type="range" id="set-dust" min="0.3" max="1" step="0.05" value="1"><b id="set-dust-val">100%</b></label>
+                    <label class="set-row"><span>照片球数量</span><input type="range" id="set-photos" min="0" max="50" step="1" value="50"><b id="set-photos-val">50 颗</b></label>
+                    <label class="set-row"><span>星云亮度</span><input type="range" id="set-nebula" min="0.5" max="1.5" step="0.05" value="1"><b id="set-nebula-val">100%</b></label>
+                    <label class="set-row"><span>柔光光晕</span><input type="range" id="set-glow" min="0.5" max="1.5" step="0.05" value="1"><b id="set-glow-val">100%</b></label>
+                    <label class="set-row"><span>星芒闪烁</span><input type="range" id="set-twinkle" min="0" max="1.5" step="0.05" value="1"><b id="set-twinkle-val">100%</b></label>
+                    <label class="set-row"><span>实时镜头大小</span><input type="range" id="set-camsize" min="0.5" max="2" step="0.1" value="1"><b id="set-camsize-val">100%</b></label>
+                    <label class="set-toggle"><input type="checkbox" id="toggle-photos" checked> 显示照片挂件</label>
+                    <label class="set-toggle"><input type="checkbox" id="toggle-spiral" checked> 显示螺旋光带</label>
+                    <label class="set-toggle"><input type="checkbox" id="toggle-star" checked> 枝头水晶</label>
+                    <label class="set-toggle"><input type="checkbox" id="toggle-ornaments" checked> 节日挂饰</label>
+                    <label class="set-toggle"><input type="checkbox" id="toggle-photoglow" checked> 照片枝光</label>
+                    <label class="set-toggle"><input type="checkbox" id="toggle-bell"> 轻铃音</label>
+                </div>
+                <div class="btn-group">
+                    <button class="upload-btn" id="reset-settings" type="button">恢复默认</button>
+                </div>
+                <p class="hint-text">
+                    拖拽旋转 · 滚轮缩放<br>
+                    H 隐藏界面 · T 聚成树 · S 散开 · G 星空 · L 爱心 · W 花环 · D 调试 · F 全屏
+                </p>
+            </div>
+        </div>
+
+        <!-- 底部中央 Merry Christmas 花体字：树成型时淡入 -->
+        <div id="bottom-merry">Merry Christmas</div>
+    </div>
+
+    <!-- 首次进入的引导：不讲清楚要做什么手势，用户开了摄像头也只会发愣 -->
+    <div id="onboarding" hidden>
+        <div class="onboarding-card">
+            <h2>用手势控制这棵树</h2>
+            <ul class="gesture-list">
+                <li>
+                    <span class="gesture-emoji">✊</span>
+                    <strong>握拳</strong>
+                    <span>粒子聚合成圣诞树</span>
+                </li>
+                <li>
+                    <span class="gesture-emoji">🖐️</span>
+                    <strong>张开手掌</strong>
+                    <span>炸裂成星云，左右移动手掌转动视角</span>
+                </li>
+                <li>
+                    <span class="gesture-emoji">🤏</span>
+                    <strong>捏合手指</strong>
+                    <span>随机抓一张照片放大到眼前</span>
+                </li>
+                <li>
+                    <span class="gesture-emoji">🖖</span>
+                    <strong>四指张开</strong>
+                    <span>拇指收起，四指张开 → 爱心</span>
+                </li>
+            </ul>
+            <p class="onboarding-note">
+                没有摄像头也能玩：拖拽旋转、滚轮缩放，<kbd>T</kbd> / <kbd>S</kbd> 切换形态。
+            </p>
+            <button class="upload-btn onboarding-start" id="onboarding-close" type="button">开始</button>
+        </div>
+    </div>
+
+    <div id="webcam-wrapper">
+        <video id="webcam" autoplay playsinline muted></video>
+        <div id="debug-info">—</div>
+        <div id="status-info">初始化中…</div>
+    </div>
+
+    <!-- 祝福定制面板 -->
+    <aside id="blessing-panel" class="collapsed">
+        <div class="blessing-head">
+            <span>✉️ 定制祝福</span>
+            <button id="panel-toggle" type="button" aria-label="收起或展开">▾</button>
+        </div>
+        <div id="panel-body">
+            <label class="field-label" for="input-to">送给谁</label>
+            <input id="input-to" type="text" placeholder="收信人名字" autocomplete="off">
+
+            <label class="field-label" for="input-msg">祝福语</label>
+            <textarea id="input-msg" rows="2" placeholder="写一句祝福…"></textarea>
+            <div class="preset-row">
+                <button class="preset-btn" type="button" data-preset="0">圣诞快乐</button>
+                <button class="preset-btn" type="button" data-preset="1">把想念放进树里</button>
+                <button class="preset-btn" type="button" data-preset="2">冬天有暖阳</button>
+            </div>
+
+            <label class="field-label" for="input-from">落款</label>
+            <input id="input-from" type="text" placeholder="你的名字" autocomplete="off">
+
+            <label class="field-label" for="input-title">页面标题</label>
+            <input id="input-title" type="text" autocomplete="off">
+
+            <label class="field-label" for="input-subtitle">副标题</label>
+            <input id="input-subtitle" type="text" autocomplete="off">
+
+            <label class="field-label" for="input-date">倒计时目标日期</label>
+            <input id="input-date" type="date">
+
+            <button id="link-btn" type="button">🔗 生成专属链接</button>
+            <input id="link-output" type="text" readonly placeholder="点上面生成链接，点一下自动复制">
+            <p id="link-hint">链接里带有名字、祝福、落款和配色，对方打开就是定制版。</p>
+        </div>
+    </aside>
+
+    <!-- 代码秀：左侧代码框 -->
+    <div id="code-box" hidden>
+        <div class="code-head"><span>noel.js</span><span class="code-head-right">▶ 代码秀</span></div>
+        <pre id="code-text"></pre>
+    </div>
+
+    <!-- 代码秀：右侧 Merry Christmas 大字 -->
+    <div id="merry-overlay" hidden>
+        <div class="merry-big">Merry<br>Christmas</div>
+    </div>
+
+    <!-- 代码秀：左侧信件 -->
+    <div id="letter-overlay" hidden>
+        <div class="letter-card">
+            <p class="letter-to">To：<span id="letter-to"></span></p>
+            <p class="letter-body" id="letter-body"></p>
+            <p class="letter-from">— <span id="letter-from"></span></p>
+        </div>
+    </div>
+
+    <!-- 捏合：大金色相框（带圣诞装饰 + 翻页） -->
+    <div id="pinch-overlay" hidden>
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+            <defs>
+                <linearGradient id="bowRed" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#f04040"/>
+                    <stop offset="0.55" stop-color="#d21f2f"/>
+                    <stop offset="1" stop-color="#8f0f1d"/>
+                </linearGradient>
+            </defs>
+            <symbol id="bowShape" viewBox="0 0 120 100">
+                <path d="M60 58 L38 96 L52 90 L60 98 L68 90 L82 96 Z" fill="url(#bowRed)" stroke="#ffd966" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M60 52 C34 18 6 26 12 50 C17 72 46 62 60 52 Z" fill="url(#bowRed)" stroke="#ffd966" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M60 52 C86 18 114 26 108 50 C103 72 74 62 60 52 Z" fill="url(#bowRed)" stroke="#ffd966" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="60" cy="52" r="10" fill="url(#bowRed)" stroke="#ffd966" stroke-width="2"/>
+            </symbol>
+        </svg>
+        <div class="pinch-frame-wrap">
+            <div class="pinch-frame">
+                <svg class="pinch-bow bow-tl" viewBox="0 0 120 100" aria-hidden="true"><use href="#bowShape"/></svg>
+                <svg class="pinch-bow bow-tr" viewBox="0 0 120 100" aria-hidden="true"><use href="#bowShape"/></svg>
+                <svg class="pinch-bow bow-bl" viewBox="0 0 120 100" aria-hidden="true"><use href="#bowShape"/></svg>
+                <svg class="pinch-bow bow-br" viewBox="0 0 120 100" aria-hidden="true"><use href="#bowShape"/></svg>
+                <div class="pinch-frame-inner"><img id="pinch-img" alt="照片"></div>
+                <button class="pinch-nav" id="pinch-prev" type="button" aria-label="上一张">❮</button>
+                <button class="pinch-nav" id="pinch-next" type="button" aria-label="下一张">❯</button>
+            </div>
+        </div>
+        <p class="pinch-caption">MERRY CHRISTMAS · <span id="pinch-counter">1 / 1</span></p>
+        <p class="pinch-hint">松开手或点一下恢复</p>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/custom.js"></script>
+
+    <!-- 看门狗：模块加载失败时 loader 会一直停在原地；12 秒后给出中文提示 -->
+    <script>
+    setTimeout(function () {
+        var loader = document.getElementById('loader');
+        if (!loader) return;
+        var text = loader.querySelector('.loader-text');
+        if (text) text.textContent = '加载失败：可能连不上 CDN，请检查网络后刷新；Three.js 已改为本地文件，若仍失败请把报错发给助手';
+    }, 12000);
+    </script>
+</body>
+</html>
