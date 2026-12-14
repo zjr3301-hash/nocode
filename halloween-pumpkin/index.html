@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIY 南瓜头小夜灯 · 万圣节氛围页</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: #f5e9d5;
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(1100px 650px at 50% 18%, #2b1b4d 0%, #160f2e 55%, #0a0718 100%);
+    overflow-x: hidden;
+  }
+  .stars { position: fixed; inset: 0; pointer-events: none; }
+  .stars i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff8e6; opacity: .7; animation: tw 3s ease-in-out infinite; }
+  @keyframes tw { 50% { opacity: .15; } }
+  .moon {
+    position: fixed; top: 34px; right: 6vw; width: 92px; height: 92px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%, #fffbe9, #f3dfa7 70%, #e2c47e);
+    box-shadow: 0 0 55px 16px rgba(255, 226, 150, .35); pointer-events: none;
+  }
+  main { position: relative; max-width: 980px; margin: 0 auto; padding: 28px 18px 44px; text-align: center; }
+  h1 { margin: 4px 0 6px; font-size: clamp(28px, 5vw, 44px); letter-spacing: .04em; }
+  .sub { margin: 0 0 8px; color: #cdbce8; }
+  .stage { position: relative; width: min(560px, 92vw); margin: 6px auto 4px; }
+  .glow {
+    position: absolute; inset: 12% 4% 2%; border-radius: 50%;
+    background: radial-gradient(closest-side, var(--glow, rgba(255,166,0,.55)), transparent 72%);
+    filter: blur(18px); transition: background .3s;
+  }
+  svg { position: relative; width: 100%; height: auto; display: block; }
+  .face { fill: var(--light, #ffb02e); filter: drop-shadow(0 0 18px var(--light, #ffe29a)); transition: fill .25s; }
+  body.flicker .face { animation: fl 1.6s ease-in-out infinite; }
+  body.flicker .glow { animation: fl 1.6s ease-in-out infinite; }
+  @keyframes fl { 0%,100% { opacity: 1; } 42% { opacity: .78; } 58% { opacity: .96; } 74% { opacity: .84; } }
+  .ground { width: 72%; height: 26px; margin: -14px auto 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.65), transparent); }
+  .panel {
+    margin: 20px auto 0; max-width: 760px; padding: 18px; text-align: left;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 18px;
+    backdrop-filter: blur(8px);
+  }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+  .row b { width: 76px; flex: none; color: #ffd9a0; font-weight: 600; }
+  button {
+    border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #f5e9d5;
+    padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 15px;
+  }
+  button:hover { background: rgba(255,255,255,.16); }
+  button.on { background: #ff8a1e; border-color: #ff8a1e; color: #241100; font-weight: 700; }
+  .dot { width: 30px; height: 30px; padding: 0; border-radius: 50%; }
+  input[type=range] { flex: 1; min-width: 140px; accent-color: #ff8a1e; }
+  .actions { justify-content: center; margin-top: 16px; }
+  .actions button { padding: 11px 22px; font-size: 16px; }
+  .primary { background: #ff8a1e; border-color: #ff8a1e; color: #241100; font-weight: 700; }
+  footer { margin-top: 22px; color: #9d8fc2; font-size: 13px; }
+  body.night .panel, body.night h1, body.night .sub, body.night footer { opacity: .12; transition: opacity .6s; }
+  body.night .panel:hover { opacity: 1; }
+</style>
+</head>
+<body class="flicker">
+<div class="stars" id="stars"></div>
+<div class="moon"></div>
+<main>
+  <h1>🎃 DIY 南瓜头小夜灯</h1>
+  <p class="sub">换眼睛、换嘴巴、换灯光，拼一张你自己的南瓜脸。开着放桌边，就是一盏小夜灯。</p>
+
+  <div class="stage">
+    <div class="glow" id="glow"></div>
+    <svg id="pumpkin" viewBox="0 0 600 520" role="img" aria-label="发光的南瓜头">
+      <defs>
+        <radialGradient id="body" cx="50%" cy="38%" r="75%">
+          <stop offset="0%" stop-color="#ffa63d"/><stop offset="55%" stop-color="#f67c12"/><stop offset="100%" stop-color="#c65308"/>
+        </radialGradient>
+      </defs>
+      <path d="M286 92 C282 58 292 34 318 20 C326 16 334 22 330 32 C322 52 324 72 334 90 C318 100 300 100 286 92Z" fill="#4d7c2a"/>
+      <ellipse cx="300" cy="300" rx="238" ry="196" fill="url(#body)"/>
+      <ellipse cx="300" cy="300" rx="150" ry="192" fill="none" stroke="rgba(146,64,4,.45)" stroke-width="7"/>
+      <ellipse cx="300" cy="300" rx="66" ry="188" fill="none" stroke="rgba(146,64,4,.4)" stroke-width="7"/>
+      <path d="M92 210 C70 300 92 400 150 458 M508 210 C530 300 508 400 450 458" fill="none" stroke="rgba(146,64,4,.4)" stroke-width="7"/>
+      <g id="eyes" class="face"></g>
+      <g id="nose" class="face"></g>
+      <g id="mouth" class="face"></g>
+    </svg>
+    <div class="ground"></div>
+  </div>
+
+  <section class="panel" aria-label="南瓜脸设置">
+    <div class="row" data-group="eyes"><b>眼睛</b></div>
+    <div class="row" data-group="nose"><b>鼻子</b></div>
+    <div class="row" data-group="mouth"><b>嘴巴</b></div>
+    <div class="row"><b>灯光</b><span id="colors"></span></div>
+    <div class="row"><b>亮度</b><input id="bright" type="range" min="25" max="100" value="85" aria-label="亮度"></div>
+    <div class="row actions">
+      <button id="random" class="primary">🎲 随机一张脸</button>
+      <button id="flickerBtn" class="on">🕯️ 烛光闪烁</button>
+      <button id="nightBtn">🌙 夜灯模式</button>
+      <button id="saveBtn">💾 保存图片</button>
+    </div>
+  </section>
+  <footer>纯单文件页面，不用联网，双击就能打开。夜灯模式下把鼠标移到设置区可以再调。</footer>
+</main>
+<script>
+const SHAPES = {
+  eyes: {
+    "经典三角": '<path d="M150 250 L215 185 L232 262 Z"/><path d="M450 250 L385 185 L368 262 Z"/>',
+    "弯弯笑眼": '<path d="M138 248 Q190 195 240 248 Q190 225 138 248Z"/><path d="M360 248 Q410 195 462 248 Q410 225 360 248Z"/>',
+    "圆眼睛": '<circle cx="192" cy="232" r="34"/><circle cx="408" cy="232" r="34"/>',
+    "凶巴巴": '<path d="M140 205 L245 245 L150 272 Z"/><path d="M460 205 L355 245 L450 272 Z"/>',
+    "星星眼": '<path d="M192 190 l13 30 32 3 -24 21 7 31 -28 -17 -28 17 7 -31 -24 -21 32 -3Z"/><path d="M408 190 l13 30 32 3 -24 21 7 31 -28 -17 -28 17 7 -31 -24 -21 32 -3Z"/>'
+  },
+  nose: {
+    "小三角": '<path d="M300 272 L330 322 L270 322 Z"/>',
+    "圆鼻头": '<circle cx="300" cy="305" r="21"/>',
+    "不要鼻子": ''
+  },
+  mouth: {
+    "锯齿大笑": '<path d="M145 338 L192 398 L226 358 L262 412 L300 366 L338 412 L374 358 L408 398 L455 338 Q300 505 145 338 Z"/>',
+    "弯弯微笑": '<path d="M175 355 Q300 455 425 355 Q300 405 175 355Z"/>',
+    "O 形嘴": '<ellipse cx="300" cy="392" rx="52" ry="62"/>',
+    "歪嘴坏笑": '<path d="M185 385 Q320 445 435 345 L405 400 Q300 455 205 412 Z"/>',
+    "小虎牙": '<path d="M180 360 Q300 450 420 360 Q300 400 180 360Z"/><path d="M232 386 L252 386 L242 420 Z" fill="#fff3d6"/><path d="M348 386 L368 386 L358 420 Z" fill="#fff3d6"/>'
+  }
+};
+const COLORS = [["烛光黄","#ffe29a"],["南瓜金","#ffd23e"],["幽灵绿","#7dff8a"],["魔法紫","#c77dff"],["血月红","#ff5a4e"]];
+const state = { eyes:"经典三角", nose:"小三角", mouth:"锯齿大笑", color:"#ffe29a" };
+
+for (const group of ["eyes","nose","mouth"]) {
+  const row = document.querySelector(`[data-group="${group}"]`);
+  for (const name of Object.keys(SHAPES[group])) {
+    const b = document.createElement("button");
+    b.textContent = name; b.dataset.group = group; b.dataset.name = name;
+    b.onclick = () => { state[group] = name; render(); };
+    row.appendChild(b);
+  }
+}
+const colorsEl = document.getElementById("colors");
+for (const [name, hex] of COLORS) {
+  const b = document.createElement("button");
+  b.className = "dot"; b.title = name; b.setAttribute("aria-label", name);
+  b.style.background = hex; b.dataset.hex = hex;
+  b.onclick = () => { state.color = hex; render(); };
+  colorsEl.appendChild(b);
+}
+function render() {
+  for (const group of ["eyes","nose","mouth"])
+    document.getElementById(group).innerHTML = SHAPES[group][state[group]];
+  document.documentElement.style.setProperty("--light", state.color);
+  const a = document.getElementById("bright").value / 100;
+  document.getElementById("glow").style.setProperty("--glow", state.color + Math.round(a * 160).toString(16).padStart(2, "0"));
+  document.querySelectorAll("[data-group] button").forEach(b =>
+    b.classList.toggle("on", state[b.dataset.group] === b.dataset.name));
+  document.querySelectorAll(".dot").forEach(b =>
+    b.style.outline = b.dataset.hex === state.color ? "3px solid #fff" : "none");
+}
+document.getElementById("bright").oninput = render;
+document.getElementById("random").onclick = () => {
+  const pick = o => Object.keys(o)[Math.floor(Math.random() * Object.keys(o).length)];
+  state.eyes = pick(SHAPES.eyes); state.nose = pick(SHAPES.nose); state.mouth = pick(SHAPES.mouth);
+  state.color = COLORS[Math.floor(Math.random() * COLORS.length)][1];
+  render();
+};
+document.getElementById("flickerBtn").onclick = e => {
+  document.body.classList.toggle("flicker");
+  e.currentTarget.classList.toggle("on", document.body.classList.contains("flicker"));
+};
+document.getElementById("nightBtn").onclick = e => {
+  document.body.classList.toggle("night");
+  e.currentTarget.classList.toggle("on", document.body.classList.contains("night"));
+};
+document.getElementById("saveBtn").onclick = () => {
+  const svg = document.getElementById("pumpkin").cloneNode(true);
+  svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  svg.querySelectorAll(".face").forEach(g => { g.setAttribute("fill", state.color); g.removeAttribute("class"); });
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas"); c.width = 1200; c.height = 1040;
+    const x = c.getContext("2d");
+    x.fillStyle = "#160f2e"; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(img, 0, 0, c.width, c.height);
+    const a = document.createElement("a");
+    a.download = "my-pumpkin.png"; a.href = c.toDataURL("image/png"); a.click();
+  };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+};
+const stars = document.getElementById("stars");
+for (let i = 0; i < 90; i++) {
+  const s = document.createElement("i");
+  s.style.left = Math.random() * 100 + "%"; s.style.top = Math.random() * 70 + "%";
+  s.style.animationDelay = (Math.random() * 3) + "s";
+  stars.appendChild(s);
+}
+render();
+</script>
+</body>
+</html>

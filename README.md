@@ -2,6 +2,11 @@
 
 挥挥手，让一棵由几千个粒子组成的圣诞树炸裂成星云；填上名字和祝福，生成一条专属链接发给对方，打开就是定制版。
 
+## 仓库里的小东西
+
+- 🎄 本页：手势控制 3D 圣诞树（根目录）
+- 🎃 [DIY 南瓜头小夜灯](halloween-pumpkin/)：万圣节氛围页，自己拼南瓜脸、换灯光，双击 `halloween-pumpkin/index.html` 就能玩
+
 ## 来源
 
 底版是开源项目 [Timo8848/gesture-Christmas_tree-3d_with_photo](https://github.com/Timo8848/gesture-Christmas_tree-3d_with_photo)（MIT 协议，见 `LICENSE` 文件），本版在它的基础上改了视觉、加了接单功能。原作者的英文说明见 `README.en.md`。
