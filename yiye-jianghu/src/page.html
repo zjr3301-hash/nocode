@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#102e35" />
+    <meta
+      name="description"
+      content="一幅可以行舟的互动山水画。在落霞、烟雨与雪夜间切换，划水成曲，放灯寄愿。"
+    />
+    <title>一叶江湖 · 可游的山水长卷</title>
+    <!-- INLINE_CSS -->
+  </head>
+  <body>
+    <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
+      <defs>
+        <symbol id="lotus" viewBox="0 0 28 28">
+          <path
+            d="M14 22Q4 22 2 12Q11 12 14 22ZM14 22Q24 22 26 12Q17 12 14 22ZM8 13L7 8L11 10M20 13L21 8L17 10M14 3Q8 11 14 15Q20 11 14 3Z M5 25H23"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <canvas
+      id="river"
+      aria-label="一叶江湖。轻点江面或左右拖动行舟，数字键一至三换景，空格键切换纯画面。"
+    ></canvas>
+    <div id="veil"></div>
+    <header class="ui">
+      <button id="sound" aria-pressed="false" title="开关环境声与琴声（M）">
+        <span class="bars"><i></i><i></i><i></i><i></i></span><span>听江</span>
+      </button>
+      <button id="hide" title="隐去界面，轻点空白处恢复（空格）" aria-label="隐去界面">
+        <svg viewBox="0 0 24 24">
+          <path d="M2 12Q12 -2 22 12Q12 26 2 12Z" />
+          <circle cx="12" cy="12" r="3.2" />
+          <path d="M4 20L20 4" />
+        </svg>
+      </button>
+      <button id="full" aria-label="切换全屏" title="全屏（F）">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4H9 M15 4H20V9 M4 15V20H9 M20 15V20H15" /></svg>
+      </button>
+    </header>
+    <footer class="ui">
+      <nav aria-label="更换画境">
+        <button aria-pressed="true" title="落霞（1）">
+          <svg viewBox="0 0 28 28">
+            <path
+              d="M2 18H26M6 22H22M11 25H17M6 18a8 8 0 0 1 16 0M14 3V6M3 8L5 10M25 8L23 10"
+            /></svg
+          >落霞
+        </button>
+        <button aria-pressed="false" title="烟雨（2）">
+          <svg viewBox="0 0 28 28">
+            <path
+              d="M7 17C1 17 1 9 7 9C10 1 20 3 21 10C27 10 27 17 22 17H7M10 20L8 24M16 20L14 24M22 20L20 24"
+            /></svg
+          >烟雨
+        </button>
+        <button aria-pressed="false" title="雪夜（3）">
+          <svg viewBox="0 0 28 28">
+            <path
+              d="M22 17A10 10 0 0 1 11 4A10.5 10.5 0 1 0 22 17ZM20 3V11M16 7H24M17 4L23 10M17 10L23 4"
+            /></svg
+          >雪夜
+        </button>
+      </nav>
+      <div class="right">
+        <button id="lantern" title="放一盏河灯（L）">
+          <svg><use href="#lotus" /></svg>放河灯</button
+        ><button id="save" title="保存无界面的高清壁纸（S）" aria-label="保存壁纸">
+          <svg viewBox="0 0 24 24"><path d="M12 3V16M7 11L12 16L17 11M4 15V20H20V15" /></svg
+          ><span>存画</span>
+        </button>
+      </div>
+    </footer>
+    <div id="hint">
+      <svg viewBox="0 0 28 28">
+        <ellipse cx="14" cy="19" rx="12" ry="4" />
+        <ellipse cx="14" cy="18" rx="5.5" ry="1.8" />
+        <path d="M14 3Q7 13 14 13Q21 13 14 3Z" /></svg
+      >轻点江面行舟 · 划水成曲
+    </div>
+    <div id="msg" role="status"></div>
+    <dialog id="wish">
+      <form method="dialog">
+        <svg><use href="#lotus" /></svg>
+        <h2>寄一盏灯</h2>
+        <input
+          id="words"
+          autocomplete="off"
+          maxlength="18"
+          aria-label="写下心愿，最多十八字"
+          placeholder="愿此去，山水有相逢"
+          autofocus
+        />
+        <p>可留白，至多十八字。心愿只在此刻的江上停留。</p>
+        <button type="button" id="cancel">取消</button><button type="submit">随水去</button>
+      </form>
+    </dialog>
+
+    <!-- INLINE_JS -->
+  </body>
+</html>
