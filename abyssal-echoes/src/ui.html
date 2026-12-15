@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>深蓝回响 · Abyssal Echoes</title>
+<style>
+:root{--a:#64fff4;--w:#eafcff;--o:#ff8750;--pad:clamp(22px,4vw,90px);--edge:clamp(20px,4.6vh,66px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#011428;color:white;font-family:"Microsoft YaHei UI","PingFang SC",sans-serif;user-select:none;touch-action:none}
+canvas,.layer,#veil,#load,#flash{position:fixed;inset:0;width:100%;height:100%}
+canvas{display:block;z-index:0}
+body[data-mode=run] canvas{cursor:crosshair}
+.layer,#veil,#flash{pointer-events:none;z-index:2}
+#veil{background:radial-gradient(ellipse at 57% 48%,transparent 36%,#000a1e30 75%,#00071886),linear-gradient(to top,#000819b0,transparent 21%,transparent 86%,#000a201f);z-index:1}
+#home{background:linear-gradient(90deg,#010e20b8,#01162f70 28%,transparent 60%)}
+#top,#bottom,.row,.btn,.brand,.tag,.guidekey,.readout,.tiny,.stat,.keyrow,#hudfoot,.controls{display:flex;align-items:center}
+#top,#bottom,#hudfoot{position:fixed;left:var(--pad);right:var(--pad);justify-content:space-between;pointer-events:none;z-index:5}
+#top{top:var(--edge)}#bottom,#hudfoot{bottom:var(--edge)}
+.brand{gap:12px;font:bold italic 19px Arial;letter-spacing:3px;color:var(--w)}
+.brand svg{width:50px;height:36px}
+button{display:inline-flex;align-items:center;justify-content:center;font:inherit;color:white;cursor:pointer;pointer-events:auto;transition:background .2s,color .2s,transform .2s,border .2s;outline-offset:5px;outline-color:var(--a);padding:0;background:none;border:0}
+button:hover{color:var(--a)}button:active{transform:scale(.965)}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+[hidden]{display:none!important}
+.controls{gap:12px;margin-left:auto}
+.tool{border-radius:50%;border:1px solid #cdfbff59;background:#02283e52;width:44px;height:44px;backdrop-filter:blur(9px)}
+.tool:hover,.secondary:hover{background:#0c455f99;border-color:var(--a)}
+#hero{left:8.2vw;position:absolute;top:49%;transform:translateY(-50%);font-size:clamp(14px,1.18vw,26px)}
+.tag{color:var(--a);gap:1em;font:600 .87em/1.4 Arial;letter-spacing:.43em;margin-left:.34em}
+.tag:before{content:"";display:block;width:3.05em;height:2px;background:var(--a)}
+h1{font:1000 clamp(62px,min(7.36vw,14.5vh),194px)/1.25 "Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:.047em;margin:.13em 0 .2em -.015em;transform:skewX(-8deg);color:#eeffff;background:linear-gradient(170deg,#fff 32%,#e9ffff 58%,#8edce8);background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:.028em transparent;filter:drop-shadow(0 7px 24px #002e46a1)}
+.intro{margin:0 0 2.55em .3em;font-size:1.035em;letter-spacing:.14em;line-height:1.7;color:#d2eff6}
+.row{gap:1.03em}
+.btn{height:3.46em;min-width:10.2em;padding:0 1.54em;font-weight:700;letter-spacing:.13em;gap:.68em;font-size:1em;border-radius:.36em;position:relative;overflow:hidden}
+.btn svg{width:1.28em;height:1.28em}
+.primary{background:linear-gradient(112deg,#ffaf66,#ff8248 75%);color:#161d28;box-shadow:0 4px 28px #fd72302b,inset 0 1px #ffd6a866}
+.primary:hover{color:#121d29;background:#ffb57a;transform:translateY(-2px);box-shadow:0 5px 35px #ff844d55}
+.secondary{color:#e2fbff;background:#03274061;border:1px solid #c4f7ff70;backdrop-filter:blur(10px)}
+.guidekey{font-size:15px;gap:10px;letter-spacing:.1em;color:var(--w);padding:8px 0}
+.guidekey svg{width:25px;height:25px}
+#best{color:#c5dee9;letter-spacing:2px;font-size:13px;gap:13px}
+#best svg{color:var(--a)}
+#record{font:18px 'Bahnschrift',monospace;letter-spacing:.055em;color:white}
+#load{display:grid;place-content:center;text-align:center;z-index:20;background:radial-gradient(ellipse at top,#0c4b65,#020e1c 72%);transition:opacity .5s;letter-spacing:.25em;line-height:2}
+#load b{color:var(--a);font:700 italic 23px Arial;letter-spacing:.25em}
+#load small{margin-top:17px;color:#c8f6ff;font-size:14px}
+#load i{height:2px;background:#62fff0;margin:12px auto;width:5em;animation:blink 1.35s ease-in-out infinite alternate}
+@keyframes blink{0%{opacity:.23;transform:scaleX(.15)}100%{opacity:1;transform:scaleX(1.4)}}
+#flash{opacity:0;background:radial-gradient(ellipse,transparent 29%,#5bffe778);z-index:1}
+#modal{z-index:10;display:grid;place-items:center;background:#000f2194;backdrop-filter:blur(12px);pointer-events:auto;overflow:auto;padding:18px}
+.box{width:min(460px,100%);padding:38px;border:1px solid #9df5ff3b;border-radius:20px;background:linear-gradient(132deg,#0b3b50ed,#03152af7);box-shadow:0 24px 100px #0006;position:relative}
+.box h2{font-size:32px;margin:0 0 22px;letter-spacing:.085em}
+.box p,.keyrow,.tiny{color:#c5e3ee;font-size:14px;line-height:1.9;letter-spacing:.045em}
+.box p b{color:var(--a)}
+.keyrow{justify-content:space-between;border-bottom:1px solid #98e8ff24;padding:11px 0}
+kbd{font:15px 'Bahnschrift',sans-serif;border:1px solid #aad6e463;border-radius:4px;padding:3px 7px;color:#fff}
+.box .row{margin-top:28px;gap:12px}
+.box .btn{flex:auto;min-width:0;font-size:15px}
+#close{position:absolute;right:20px;top:20px}
+#timebox{position:absolute;left:50%;top:var(--edge);transform:translateX(-50%);text-align:center;text-shadow:0 2px 15px #001b34}
+#time,#resultTime{font:400 clamp(28px,2.7vw,55px)/1 'Bahnschrift',monospace;letter-spacing:.045em;font-variant-numeric:tabular-nums}
+#resultTime{font-size:48px;color:var(--a)}
+#segments{display:flex;gap:4px;margin-top:11px}
+#segments i{height:4px;width:clamp(9px,1.42vw,32px);background:#baeaff46;transform:skew(-19deg)}
+#segments .yes{background:var(--a);box-shadow:0 0 9px #28faff88}
+#segments .no{background:var(--o)}
+.tiny{gap:8px;font-size:13px;letter-spacing:.14em;color:#d6f3ff}
+#stage{color:#e6fcff;font-size:15px;letter-spacing:.18em}
+.stat{gap:10px;font:26px 'Bahnschrift',monospace;letter-spacing:.035em;line-height:1.1}
+.stat small{font-size:.56em;color:#c0e4ef}
+#hudfoot{align-items:flex-end;text-shadow:0 2px 8px #001b34}
+#speed{font:bold italic clamp(32px,3.4vw,76px)/1 'Bahnschrift',sans-serif}
+#boost{gap:10px;border:1px solid #ace8fb80;padding:11px 18px 14px;border-radius:6px;position:relative;overflow:hidden;background:#01193296;letter-spacing:2px;font-weight:bold}
+#boost.on{border-color:var(--a);color:var(--a);box-shadow:0 0 18px #52eafa59}
+#fuel{position:absolute;bottom:0;left:0;background:var(--a);width:100%;height:4px;transform-origin:left}
+#notice,#tip,#area,#watch{position:absolute;left:50%;transform:translateX(-50%);font-weight:bold;letter-spacing:.14em;text-shadow:0 2px 8px #001b34;text-align:center;white-space:nowrap}
+#notice{top:24%;color:var(--a);font-size:clamp(18px,2vw,34px)}
+#tip{bottom:6%;font-size:14px;background:#001729a6;padding:10px 18px;border-radius:30px;transition:opacity .5s}
+#area{top:17%;font-size:16px}
+#aim{position:fixed;width:19px;height:19px;transform:translate(-50%,-50%) rotate(45deg);border:2px solid #fff;box-shadow:0 0 4px #002738,inset 0 0 3px #002738;background:#001c3744}
+#aim.locked{border-color:#84fff5;background:#12efd959;box-shadow:0 0 13px #60fced}
+#target{position:fixed;transform:translate(-50%,-50%);font:16px 'Bahnschrift',sans-serif;color:white;text-shadow:0 1px 7px #00263b;background:#00172477;border-radius:4px;letter-spacing:1px;padding:4px 9px}
+#watch{bottom:var(--edge);background:#031a30a3;border-radius:22px;padding:12px 22px;font-size:14px}
+#watch:hover{background:#064459}
+#watch svg{margin-right:10px}
+#runbrand{gap:8px}
+#ghostrow{cursor:pointer}
+input{accent-color:var(--a)}
+@media (max-width:800px),(max-height:520px){
+ .tool{width:36px;height:36px}.controls{gap:8px}.brand{font-size:14px;gap:6px}.brand svg{width:37px}.guidekey,#best{font-size:12px}.box{padding:24px}.box h2{font-size:24px;margin-bottom:13px}.box .row{margin-top:16px}
+ #hero{font-size:13px;left:6vw}h1{font-size:8.25vw}.intro{margin-bottom:1.8em}.btn{min-width:0;padding:0 1.16em}
+ #stage{font-size:12px}.stat{font-size:21px}.tiny{font-size:11px}#tip{bottom:21%;font-size:12px}#notice{top:27%}
+}
+@media(max-aspect-ratio: 1/1){
+ #hero{top:29%;left:0;width:100%;text-align:center;font-size:clamp(13px,3.5vw,17px)}.tag,.row{justify-content:center}.tag:before{display:none}
+ h1{font-size:14.2vw}.intro{margin-bottom:1.4em}
+ #home{background:linear-gradient(#0112267a,transparent 68%)}
+ #bottom{align-items:flex-end}#best{gap:7px;flex-direction:column;align-items:flex-end;font-size:11px}#best svg{display:none}
+ #runbrand{position:absolute;top:57px;display:flex;align-items:center}#runbrand .stat{font-size:17px;gap:3px}#runbrand .stat small{font-size:12px}#timebox{left:var(--pad);transform:none;text-align:left}#segments i{width:10px}
+ #stage{letter-spacing:1px}#target{font-size:13px}
+}
+@media(max-height:490px){#modal{place-items:start center;padding:10px}.box{width:min(600px,100%);padding:20px 28px}.box .btn{height:2.7em}.box p,.keyrow{margin:5px 0;line-height:1.5;font-size:13px}.keyrow{padding:6px 0}#resultTime{font-size:34px}#hero{top:50%}h1{font-size:14vh}.intro{margin-bottom:1em}}
+#links{gap:28px}
+ #links .guidekey{font-size:14px}#links svg{width:22px}
+ #modeltitle,#palette,#draglabel{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center}
+ #modeltitle{top:calc(var(--edge) + 8px);font:16px Bahnschrift,sans-serif;color:var(--a);letter-spacing:.22em}
+ #modeltitle strong{font:700 21px "Microsoft YaHei",sans-serif;color:white;letter-spacing:.11em}
+ body[data-mode=studio] canvas{cursor:grab}body[data-mode=studio] canvas:active{cursor:grabbing}
+ #studiofoot{position:absolute;bottom:calc(var(--edge) + 4px);left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;align-items:center}
+ #colorName{font-size:14px;letter-spacing:.23em}
+ #zoom .tool{font-size:21px}
+ #paints{margin-top:12px}
+ #paints button{border-radius:50%;width:31px;height:31px;border:3px solid #0a2032;box-shadow:0 0 0 1px #cdeeff57}
+ #paints button[aria-pressed=true]{box-shadow:0 0 0 2px white}
+ #spin[aria-pressed=true]{color:var(--a);border-color:var(--a)}
+ #draglabel{bottom:1vh;font-size:12px;color:#8fabbe}
+ @media(max-width:800px){#links{gap:14px}#links .guidekey{gap:4px;font-size:12px}#links svg{width:18px}
+ #modeltitle{top:15%}#zoom{gap:8px}#paints{gap:11px}
+ #paints button{width:24px;height:24px}}
+ @media(max-width:359px){.controls{gap:6px}.tool{width:31px;height:31px}#segments i{width:8px}#best{letter-spacing:1px}#best #record{font-size:15px}.box{padding:17px}.box .btn{padding:0 10px}}
+ @media(max-width:630px){#zoom{flex-direction:column;align-self:flex-end}#studiofoot{align-items:end}#modeltitle{top:19%}#palette{bottom:4px}#draglabel{bottom:1.5vh}}
+ @media(max-height:500px){#modeltitle{top:13px;font-size:12px}#modeltitle strong{font-size:16px}#draglabel{display:none}#studiofoot{bottom:10px}#paints{margin-top:6px}#colorName{font-size:12px}}
+ </style></head>
+<body data-mode="home">
+<div id="load"><b>ABYSSAL ECHOES</b><small id="loading">正在唤醒深海信标</small><i></i></div>
+<div id="veil"></div><div id="flash"></div>
+<header id="top">
+ <div class="brand" id="logo"><svg viewBox="0 0 56 36" style="stroke:none"><path fill="#e6ffff" d="M0 5 16 8 28 17 40 8 56 5 43 16 28 22 13 16Z"/><path fill="#5dfff1" d="m10 19 18 7 18-7-18 15Z"/><path fill="#5dfff1" d="m22 8 6-6 6 6-6 5z"/></svg>PELAGIC</div>
+ <div id="runbrand" hidden><div class="tiny" id="stage"></div><div class="stat"><span id="count">00</span><small>/ 12</small></div></div>
+ <div class="controls">
+ <button class="tool" id="sound" title="开启声音" aria-label="开启声音"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="soundmark" d="M16 10L21 15M21 10L16 15"/></svg></button>
+ <button class="tool" id="full" title="全屏 F" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path id="fsmark" d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg></button>
+ <button class="tool" id="pause" title="暂停 Esc" aria-label="暂停" hidden><svg viewBox="0 0 24 24" style="stroke-width:4"><path d="M8 5V19M16 5V19"/></svg></button>
+ </div>
+</header>
+<section class="layer" id="home">
+ <div id="hero"><div class="tag">ABYSSAL ECHOES</div>
+ <h1>深蓝回响</h1>
+ <div class="intro">穿越 12 道信标环，刷新你的深海纪录。</div>
+ <div class="row">
+ <button class="btn primary" id="start"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M5 4Q5 1 8 3L21 11Q22.5 12 21 13L8 21Q5 23 5 20Z"/></svg>开始潜航</button>
+ <button class="btn secondary" id="tour"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path fill="currentColor" d="m16.4 7.6-2.6 6.2-6.2 2.6 2.6-6.2z"/></svg>自动巡航</button>
+ </div></div>
+ <div id="bottom"><div class="row" id="links"><button class="guidekey" id="guide"><svg viewBox="0 0 24 24"><path d="M3 5Q7 3 12 6Q17 3 21 5V19Q17 17 12 20Q7 17 3 19ZM12 6V20"/></svg>航行指南</button>
+ <button class="guidekey" id="garage"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"/></svg>艇库</button></div>
+ <div class="tiny" id="best"><svg viewBox="0 0 24 24"><path d="M7 4H17V9Q17 15 12 15Q7 15 7 9ZM7 6H3Q3 12 7 12M17 6H21Q21 12 17 12M12 15V20M8 20H16"/></svg>最佳纪录<span id="record">--:--.--</span></div></div>
+</section>
+<section class="layer" id="studio" hidden>
+ <div id="modeltitle"><strong>海灵号</strong>　 NEREID &nbsp; / &nbsp; 07</div>
+ <div id="studiofoot">
+ <button class="tool" id="backhome" aria-label="返回主界面" title="返回主界面"><svg viewBox="0 0 24 24"><path d="M20 12H4M11 5 4 12 11 19"/></svg></button>
+ <div id="palette"><span id="colorName"></span><div id="paints" class="row"></div></div>
+ <div class="row" id="zoom"><button class="tool" id="spin" title="自动旋转" aria-label="自动旋转"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button><button id="minus" class="tool" aria-label="缩小">−</button><button class="tool" id="plus" aria-label="放大">+</button></div></div>
+ <div class="tiny" id="draglabel">拖动旋转 · 点击色块更换涂装</div>
+</section>
+<section class="layer" id="hud" hidden>
+ <div id="timebox"><div id="time"></div><div id="segments"></div></div>
+ <div id="notice"></div><div id="area"></div><div id="target"></div><div id="aim"></div><div id="tip"></div>
+ <div id="hudfoot"><div><div class="stat"><span id="speed">0</span><small>km/h</small></div><div class="tiny" id="remaining"></div></div>
+ <button id="boost"><svg viewBox="0 0 24 24"><path d="M14 2 4 14H11L10 22 20 9H13Z"/></svg>加速 <small id="space">SPACE</small><div id="fuel"></div></button></div>
+</section>
+<section id="tourhud" class="layer" hidden><button id="watch"><svg viewBox="0 0 24 24"><path d="M4 12H20M11 5 4 12 11 19"/></svg>退出巡航</button></section>
+<section class="layer" id="modal" hidden>
+ <div class="box">
+ <button id="close" class="tool" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6 18 18M6 18 18 6"/></svg></button>
+ <div id="manual" hidden>
+ <h2>航行指南</h2>
+ <p>潜航器会自动前进。移动白色菱形准星，瞄准下一道光环。准星变为<b>青色</b>表示已对准。</p>
+ <div class="keyrow"><span>上下左右移动</span><span><kbd>W A S D</kbd> 或 <kbd>方向键</kbd></span></div>
+ <div class="keyrow"><span>鼠标或触屏</span><span>按住并拖动</span></div>
+ <div class="keyrow"><span>消耗能量加速</span><span>按住 <kbd>空格</kbd> 或加速键</span></div>
+ <div class="keyrow"><span>暂停 / 继续</span><span><kbd>Esc</kbd></span></div>
+ <p>穿环回复 <b>25%</b> 能量，穿过圆心回复 <b>40%</b> 并短时提速。错过一道环，成绩加 <b>3 秒</b>。全程 624 米，时间越短越好。</p>
+ <label class="keyrow" id="ghostrow" hidden>显示最佳纪录的航迹<input type="checkbox" id="ghostToggle" checked></label>
+ <div class="row"><button class="btn primary" id="got">知道了</button></div>
+ </div>
+ <div id="paused" hidden><h2>已暂停</h2><p id="pauseinfo"></p>
+ <div class="row"><button class="btn primary" id="resume">继续航行</button><button class="btn secondary" id="restart">重新出发</button></div>
+ <div class="row"><button id="leave" class="guidekey">返回主界面</button></div></div>
+ <div id="results" hidden><h2 id="endtitle"></h2><div id="resultTime"></div>
+ <p id="stats"></p><p id="summary"></p>
+ <div class="row"><button id="retry" class="btn primary">再来一次</button><button id="return" class="btn secondary">返回主界面</button></div>
+ </div>
+ </div>
+</section>
+<script>window.onerror=(m)=>{document.getElementById('loading').textContent='无法启动 3D 场景，请使用启用硬件加速的新版 Chrome 或 Edge。';console.error(m)}</script>
+<script>/*SCRIPT*/</script>
+</body></html>

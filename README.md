@@ -6,6 +6,7 @@
 
 - 🎄 本页：手势控制 3D 圣诞树（根目录）
 - 🎃 [DIY 南瓜头小夜灯](halloween-pumpkin/)：万圣节氛围页，自己拼南瓜脸、换灯光，双击 `halloween-pumpkin/index.html` 就能玩
+- 🌊 [深蓝回响](abyssal-echoes/)：3D 深海竞速游戏，可自动巡航、换涂装、挑战穿环纪录。下载 `abyssal-echoes/index.html` 即可离线游玩。
 
 ## 来源
 
